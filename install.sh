@@ -1971,6 +1971,8 @@ verify_installation() {
     echo -n "  📦 HailoRT Python binding: "
     if run_as_user bash -c "source '${venv_activate}' && python3 -c 'import hailo_platform'" 2>/dev/null; then
         echo -e "${GREEN}✅ OK${NC}"
+    else
+        echo -e "${RED}❌ Import failed${NC}"
         all_ok=false
     fi
 
@@ -1981,6 +1983,8 @@ verify_installation() {
     else
         if run_as_user bash -c "source '${venv_activate}' && python3 -c 'import hailo'" 2>/dev/null; then
             echo -e "${GREEN}✅ OK${NC}"
+        else
+            echo -e "${RED}❌ Import failed${NC}"
             all_ok=false
         fi
     fi
@@ -2057,6 +2061,7 @@ print_summary() {
         "Virtual Environment"
         "Python Packages"
         "Post-Installation"
+        "Verification"
     )
 
     local all_success=true
@@ -2233,7 +2238,15 @@ main() {
 
     # Verification
     if [[ "$failed" != true ]]; then
-        verify_installation || true
+        if [[ "${DRY_RUN}" == true ]]; then
+            verify_installation
+            record_step_result "SKIPPED" "Dry-run mode"
+        elif verify_installation; then
+            record_step_result "SUCCESS" "Virtual environment and Python bindings import"
+        else
+            record_step_result "FAILED" "See the installation verification above"
+            failed=true
+        fi
     fi
 
     # Print summary

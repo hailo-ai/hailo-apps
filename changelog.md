@@ -3,6 +3,11 @@
 ### Added
 - Support for TAPPAS Core 5.5.0.
 
+### Fixed
+- Python 3.13 (Raspberry Pi OS Trixie): use NumPy 2 instead of compiling NumPy 1.26 from source
+- Python 3.12 and older: keep pyarrow below 26, which does not import with NumPy 1.x (broke `lancedb`)
+- Installer: report a failed import of the HailoRT or TAPPAS Python binding and exit with an error
+
 ## 26.10.0
 
 ### Fixed
