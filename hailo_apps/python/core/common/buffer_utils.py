@@ -1,4 +1,6 @@
 # region imports
+from contextlib import nullcontext
+
 import gi
 
 gi.require_version("Gst", "1.0")
@@ -18,9 +20,12 @@ def get_caps_from_pad(pad: Gst.Pad):
     if caps:
         structure = caps.get_structure(0)
         if structure:
-            format = structure.get_value("format")
-            width = structure.get_value("width")
-            height = structure.get_value("height")
+            # python3-gst-1.0 1.26 wraps the structure in a context manager.
+            wrapped = hasattr(structure, "__enter__")
+            with structure if wrapped else nullcontext(structure) as fields:
+                format = fields.get_value("format")
+                width = fields.get_value("width")
+                height = fields.get_value("height")
             hailo_logger.debug(
                 f"Caps extracted - Format: {format}, Width: {width}, Height: {height}"
             )
