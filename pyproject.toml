@@ -17,7 +17,12 @@ classifiers = [
 ]
 dependencies = [
     # Core dependencies
-    "numpy<2",
+    # PyHailoRT 4.23.0 declares numpy<2. NumPy 1.x has no Python 3.13 wheels, and
+    # python3-hailort on Raspberry Pi OS Trixie (Python 3.13) works with NumPy 2.
+    "numpy<2; python_version < '3.13'",
+    "numpy>=2.1; python_version >= '3.13'",
+    # Dependency of lancedb. pyarrow 26 and later do not import with NumPy 1.x.
+    "pyarrow<26; python_version < '3.13'",
     "setproctitle",
     "opencv-python<=4.10.0.84",  # Pin to avoid Qt font warnings in newer versions
     "python-dotenv",
