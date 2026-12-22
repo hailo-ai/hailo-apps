@@ -301,7 +301,8 @@ def INFERENCE_PIPELINE(
         f"videoscale name={name}_videoscale n-threads=2 qos=false ! "
         f"{QUEUE(name=f'{name}_convert_q')} ! "
         f"video/x-raw, pixel-aspect-ratio=1/1 ! "
-        f"videoconvert name={name}_videoconvert n-threads=2 ! "
+        # qos=false: hailoaggregator waits for a frame that is dropped here.
+        f"videoconvert name={name}_videoconvert n-threads=2 qos=false ! "
         f"{QUEUE(name=f'{name}_hailonet_q')} ! "
         f"{hailonet_str} ! "
     )
